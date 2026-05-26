@@ -432,6 +432,12 @@ nav {
   font-weight: 500;
 }
 
+/* ===== Visitor Map ===== */
+.visitor-map {
+  margin-top: 2rem;
+  text-align: center;
+}
+
 /* ===== Footer ===== */
 .footer {
   margin-top: 3rem;
