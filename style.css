@@ -436,6 +436,17 @@ nav {
 .visitor-map {
   margin-top: 1rem;
   text-align: center;
+  width: 150px;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+  overflow: hidden;
+}
+
+.visitor-map img,
+.visitor-map canvas {
+  width: 150px !important;
+  height: auto !important;
 }
 
 /* ===== Footer ===== */
