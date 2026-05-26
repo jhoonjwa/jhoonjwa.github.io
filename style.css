@@ -435,18 +435,16 @@ nav {
 /* ===== Visitor Map ===== */
 .visitor-map {
   margin-top: 1rem;
-  text-align: center;
-  width: 150px;
-  height: auto;
-  margin-left: auto;
-  margin-right: auto;
-  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
-.visitor-map img,
-.visitor-map canvas {
-  width: 150px !important;
-  height: auto !important;
+.visitor-map > a,
+.visitor-map > div {
+  transform: scale(0.5);
+  transform-origin: top center;
+  margin-bottom: -95px;
 }
 
 /* ===== Footer ===== */
