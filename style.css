@@ -447,6 +447,13 @@ nav {
   margin-bottom: -95px;
 }
 
+.visitor-map .leaflet-control-zoom,
+.visitor-map .leaflet-control-container .leaflet-top,
+.visitor-map .mapboxgl-ctrl-top-left,
+.visitor-map [class*="zoom"] {
+  display: none !important;
+}
+
 /* ===== Footer ===== */
 .footer {
   margin-top: 3rem;
