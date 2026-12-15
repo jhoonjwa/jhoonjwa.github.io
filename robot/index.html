@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Office 예약</title>
+<meta name="claude:search" content="스프레드시트처럼 생긴 로봇 예약표 사이트. DROID와 OpenArm을 6시간 슬롯 4개로 나눠, 표나 달력으로 보고 칸을 눌러 사용 사유와 사용 시간을 적어 예약하거나 Sub로 나눠 쓴다. 학회 submission(C)·rebuttal(R) 우선권 등록과 변경 기록 탭이 있다. 구글 시트 같은 회색 헤더와 격자선 디자인.">
+<script>window.RR_CONFIG = { apiUrl: "https://script.google.com/macros/s/AKfycbxFPIqbACk-9VeMVuZ8JV3n3ZGNDiEQM2efFRQ65FMDYNJKrfWwTFrgM5lW0zj6a5vT/exec" };</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1e1f20);--ink:light-dark(#202124,#e3e3e3);--mut:light-dark(#5f6368,#9aa0a6);
+--grid:light-dark(#e1e3e6,#3c4043);--head:light-dark(#f8f9fa,#28292a);--sel:light-dark(#e8f0fe,#283447);--acc:light-dark(#188038,#81c995);
+--accbg:light-dark(#ceead6,#264d33);--mine:light-dark(#1a73e8,#8ab4f8);--minebg:light-dark(#d2e3fc,#24395a);
+--today:light-dark(#fef7e0,#3b3420);--red:light-dark(#d93025,#f28b82);--blue:light-dark(#1a73e8,#8ab4f8);
+--c:light-dark(#b06000,#fdd663);--cbg:light-dark(#feefc3,#4a3b10);--r:light-dark(#a142f4,#d7aefb);--rbg:light-dark(#f3e8fd,#3d2752)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Roboto,Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--grid);flex-wrap:wrap}
+header .logo{width:28px;height:28px;border-radius:4px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:700}
+header h1{font-size:18px;font-weight:400;margin:0;flex:1;white-space:nowrap}
+.me{display:flex;align-items:center;gap:6px}
+select,input{height:36px;border:1px solid var(--grid);border-radius:4px;background:var(--bg);padding:0 8px;font-size:16px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:-1px}
+.tool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 16px;background:var(--head);border-bottom:1px solid var(--grid)}
+.tool .sp{flex:1}
+.btn{height:36px;min-width:36px;padding:0 12px;border:1px solid var(--grid);border-radius:4px;background:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--sel)}
+.btn.on{background:var(--sel);border-color:var(--blue);color:var(--blue);font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.warn{color:var(--red)}
+.btn svg{width:18px;height:18px}
+.seg{display:inline-flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:4px 0 0 4px}.seg .btn:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+#mlabel{min-width:88px;text-align:center;font-weight:500}
+a{color:var(--blue)}
+main{flex:1;overflow:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;border-left:1px solid var(--grid)}
+th,td{border:0;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);padding:5px 8px;text-align:left;vertical-align:middle;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--head);font-weight:500;color:var(--mut);z-index:2}
+#grid{min-width:980px}
+td.n,th.n{width:40px;text-align:center;color:var(--mut);background:var(--head);font-size:13px}
+td.d{font-weight:500;background:var(--bg)}
+.sun{color:var(--red)}.sat{color:var(--blue)}
+td.wrap{white-space:normal;min-width:150px}
+tr.r{cursor:pointer}
+tr.r:hover td:not(.n):not(.d){background:var(--sel)}
+tr.past td:not(.n){color:var(--mut)}
+tr.today td:not(.n){background:var(--today)}
+.mini{display:flex;gap:2px;margin-top:4px}
+.mini i{width:12px;height:8px;border:1px solid var(--grid);background:var(--bg)}
+.mini i.f{background:var(--acc);border-color:var(--acc)}.mini i.h{background:linear-gradient(90deg,var(--acc) 50%,var(--bg) 50%);border-color:var(--acc)}
+.mini i.m{background:var(--mine);border-color:var(--mine)}
+.tag{display:inline-block;padding:0 5px;border-radius:3px;font-size:12px;font-weight:700;margin-left:3px;line-height:18px}
+.tag.C{background:var(--cbg);color:var(--c)}.tag.R{background:var(--rbg);color:var(--r)}
+.empty{color:var(--mut)}
+.hrs{color:var(--mut);font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--grid);min-width:700px}
+.cal .h{background:var(--head);color:var(--mut);padding:6px 8px;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);position:sticky;top:0;z-index:2}
+.cal .c{border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);padding:4px;min-height:118px;display:flex;flex-direction:column;gap:2px}
+.cal .c.x{background:var(--head)}
+.cal .c.past{opacity:.55}
+.cal .c.today{background:var(--today)}
+.cal .dn{font-size:13px;font-weight:500;padding:0 2px}
+.bar{display:flex;align-items:center;gap:4px;width:100%;height:24px;padding:0 4px;border:1px solid var(--grid);border-radius:3px;background:var(--bg);cursor:pointer;font-size:12px;text-align:left;overflow:hidden;white-space:nowrap}
+.bar b{font-weight:500;color:var(--mut);flex:none;width:16px}
+.bar span{overflow:hidden;text-overflow:ellipsis}
+.bar.full{background:var(--accbg);border-color:var(--acc)}
+.bar.mine{background:var(--minebg);border-color:var(--mine)}
+.bar.part{background:linear-gradient(90deg,var(--accbg) var(--p),var(--bg) var(--p));border-color:var(--acc)}
+.bar.mine.part{background:linear-gradient(90deg,var(--minebg) var(--p),var(--bg) var(--p));border-color:var(--mine)}
+.bar:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--mut);font-size:13px}
+.legend .bar{width:auto;height:18px;cursor:default}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-start;justify-content:center;padding:8vh 12px;z-index:8;overflow:auto}
+#dlg.open{display:flex}
+#dlg .box{background:var(--bg);border:1px solid var(--grid);border-radius:8px;width:min(520px,100%);padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+#dlg h3{margin:0 0 8px;font-size:16px;font-weight:500}
+.info{border:1px solid var(--grid);border-radius:4px;margin:8px 0}
+.info div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:6px 8px;border-bottom:1px solid var(--grid)}
+.info div:last-child{border-bottom:0}.info dt{color:var(--mut)}.info dd{margin:0}
+.form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.form input{flex:1 1 200px}
+.form label{color:var(--mut);font-size:13px}
+.newp{display:contents}
+.grp{display:inline-flex;align-items:center;gap:8px}
+.msg{flex-basis:100%;color:var(--mut);font-size:13px}
+.err{color:var(--red)}
+nav.tabs{display:flex;gap:2px;padding:0 8px;border-top:1px solid var(--grid);background:var(--head);overflow-x:auto}
+nav.tabs button{border:0;background:none;height:40px;padding:0 16px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button.on{color:var(--acc);border-bottom-color:var(--acc);background:var(--bg);font-weight:500}
+.pane{padding:16px;max-width:1100px}
+.pane h2{font-size:16px;margin:20px 0 8px;font-weight:500}
+.pane h2:first-child{margin-top:0}
+.pane ul{padding-left:20px;line-height:1.7;max-width:72ch}
+.scroll{overflow-x:auto}
+.pane table{min-width:640px}
+#codebar{display:none;padding:8px 16px;background:var(--today);gap:8px;align-items:center;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 16px;border-radius:4px;display:none;max-width:90vw;z-index:9}
+.load{padding:24px;color:var(--mut)}
+@media(max-width:600px){header h1{font-size:16px}.tool{padding:6px 8px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">R</div>
+  <h1>Robot Office 예약</h1>
+  <div class="me"><label for="me">나</label><select id="me"></select></div>
+</header>
+<form id="codebar"><label for="code">연구실 코드</label><input id="code" type="password" autocomplete="off"><button class="btn pri">확인</button></form>
+<div class="tool" id="tool">
+  <span id="robots"></span>
+  <span class="seg">
+    <button class="btn" id="v-table" title="표로 보기" aria-label="표로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v16"/></svg></button>
+    <button class="btn" id="v-cal" title="달력으로 보기" aria-label="달력으로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg></button>
+  </span>
+  <button class="btn" id="prev" aria-label="이전 달">◀</button>
+  <span id="mlabel"></span>
+  <button class="btn" id="next" aria-label="다음 달">▶</button>
+  <button class="btn" id="tbtn">오늘</button>
+  <span class="sp"></span>
+  <span class="legend"><span><span class="tag C">C</span> submission</span><span><span class="tag R">R</span> rebuttal</span><span id="demo"></span></span>
+  <a id="sheet" href="#" target="_blank" rel="noopener">시트로 보기</a>
+</div>
+<main id="view"><div class="load">불러오는 중…</div></main>
+<nav class="tabs" id="tabs">
+  <button data-t="grid" class="on">예약표</button>
+  <button data-t="priority">우선권</button>
+  <button data-t="log">변경 기록</button>
+  <button data-t="rules">규칙</button>
+</nav>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div class="box" id="dlgbox"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const WD = ['일','월','화','수','목','금','토'];
+const S = { tab:'grid', view:'table', robot:'DROID', month:'', today:'', nowHM:'', robots:[], slots:[], slotHours:6, shareMax:3,
+  people:[], admins:[], periods:[], priorities:[], res:[], open:'', armBump:false, sheetUrl:'', editPeriod:null, editPrio:'' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => (n < 10 ? '0' : '') + n;
+const wday = d => { const p = d.split('-').map(Number); return new Date(Date.UTC(p[0], p[1]-1, p[2])).getUTCDay(); };
+const dLabel = d => { const p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]) + ' (' + WD[wday(d)] + ')'; };
+const mDates = m => { const p = m.split('-').map(Number); const n = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate(); return Array.from({length:n}, (_, i) => p[0] + '-' + pad(p[1]) + '-' + pad(i+1)); };
+const shiftM = (m, k) => { const p = m.split('-').map(Number); const t = new Date(Date.UTC(p[0], p[1]-1+k, 1)); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth()+1); };
+const key = (r, d, s) => r + '|' + d + '|' + s;
+const me = () => $('me').value;
+const isAdmin = () => S.admins.indexOf(me()) >= 0;
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const tagHtml = t => String(t || '').split('').map(c => '<span class="tag ' + c + '" title="' + (c === 'C' ? 'Conference submission' : 'Rebuttal') + '">' + c + '</span>').join('');
+const h = x => (Number(x) || 0) + 'h';
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3800); }
+
+// 서버 호출: Apps Script 안이면 google.script.run, 아니면 apiUrl 로 POST, 둘 다 없으면 데모
+const API = (window.RR_CONFIG || {}).apiUrl || '';
+async function call(action, payload) {
+  payload = payload || {};
+  if (window.google && google.script && google.script.run) {
+    const res = await new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(action, payload, store.get('rr.code')));
+    if (res && res.needCode) $('codebar').style.display = 'flex';
+    return res;
+  }
+  if (API) {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action, payload, code: store.get('rr.code') }) });
+    const out = await r.json();
+    if (out.needCode) $('codebar').style.display = 'flex';
+    return out;
+  }
+  return JSON.parse(JSON.stringify(window.MOCK.api(action, payload)));
+}
+
+// 우선권 (버튼 표시용, 판정은 서버)
+const periodById = id => S.periods.find(p => p.id === id);
+function myRegs(d) { return S.priorities.filter(r => { const p = periodById(r.periodId); return r.name === me() && p && p.start <= d && d <= p.end; }); }
+const canBump = d => myRegs(d).some(r => !r.usedKey);
+
+function resMap() { const m = {}; S.res.forEach(r => m[r.key] = r); return m; }
+function slotOf(d, s) {
+  const r = resMap()[key(S.robot, d, s)];
+  return r || { key: key(S.robot, d, s), robot: S.robot, date: d, slot: s, main: '', reason: '', hours: 0, sub: '', subReason: '', subHours: 0, note: '', tags: '', subTags: '', freeHours: S.slotHours, shareable: false };
+}
+const used = r => r.main ? (Number(r.hours) || 0) + (Number(r.subHours) || 0) : 0;
+const isMine = r => !!me() && (r.main === me() || r.sub === me());
+
+// ---- 표 ----
+function miniHtml(d) {
+  return '<div class="mini" aria-hidden="true">' + S.slots.map(s => { const r = slotOf(d, s);
+    return '<i class="' + (!r.main ? '' : isMine(r) ? 'm' : used(r) >= S.slotHours ? 'f' : 'h') + '"></i>'; }).join('') + '</div>';
+}
+function renderTable() {
+  let n = 0;
+  const rows = mDates(S.month).map(d => {
+    const w = wday(d);
+    return S.slots.map((s, i) => {
+      const r = slotOf(d, s); n++;
+      const cls = ['r', d === S.today ? 'today' : '', d < S.today ? 'past' : ''].join(' ');
+      const dateCell = i === 0 ? '<td class="d ' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '" rowspan="' + S.slots.length + '">' + esc(dLabel(d)) + miniHtml(d) + '</td>' : '';
+      const sub = r.sub ? esc(r.sub) + tagHtml(r.subTags) + ' <span class="hrs">' + h(r.subHours) + '</span>' + (r.subReason ? ' · ' + esc(r.subReason) : '')
+        : (r.shareable ? '<span class="empty">' + h(r.freeHours) + ' 공유 가능</span>' : '');
+      return '<tr class="' + cls + '" data-k="' + esc(r.key) + '"><td class="n">' + n + '</td>' + dateCell +
+        '<td>' + esc(s) + '</td><td>' + (r.main ? esc(r.main) : '<span class="empty">—</span>') + '</td>' +
+        '<td class="wrap">' + esc(r.reason) + '</td><td>' + (r.main ? h(r.hours) : '') + '</td><td>' + tagHtml(r.tags) + '</td>' +
+        '<td class="wrap">' + sub + '</td><td class="wrap">' + esc(r.note) + '</td></tr>';
+    }).join('');
+  }).join('');
+  $('view').innerHTML = '<table id="grid"><thead><tr><th class="n"></th><th>날짜</th><th>시간</th><th>User (Main)</th><th>사용 사유</th><th>사용 시간</th><th>Tag</th><th>User (Sub)</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  const t = $('view').querySelector('tr.today');
+  if (t && !renderTable.done) { renderTable.done = 1; t.scrollIntoView({ block: 'center' }); }
+}
+
+// ---- 달력 ----
+function renderCal() {
+  const ds = mDates(S.month), lead = wday(ds[0]);
+  let cells = WD.map((w, i) => '<div class="h ' + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '">' + w + '</div>').join('');
+  for (let i = 0; i < lead; i++) cells += '<div class="c x"></div>';
+  cells += ds.map(d => {
+    const w = wday(d);
+    const bars = S.slots.map(s => {
+      const r = slotOf(d, s), u = used(r);
+      const cls = ['bar', r.main ? (u >= S.slotHours ? 'full' : 'part') : '', isMine(r) ? 'mine' : ''].join(' ');
+      const who = r.main ? esc(r.main) + (r.sub ? ' + ' + esc(r.sub) : '') + ' ' + h(u) : '<span class="empty">비어있음</span>';
+      return '<button class="' + cls + '" style="--p:' + Math.round(u / S.slotHours * 100) + '%" data-k="' + esc(r.key) + '" title="' + esc(s + ' ' + (r.main ? r.main + ' ' + r.hours + 'h — ' + r.reason : '비어있음')) + '">' +
+        '<b>' + esc(s.slice(0, 2)) + '</b><span>' + who + '</span>' + tagHtml(r.tags) + '</button>';
+    }).join('');
+    return '<div class="c ' + (d === S.today ? 'today' : '') + (d < S.today ? ' past' : '') + '"><div class="dn ' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + Number(d.slice(8)) + '</div>' + bars + '</div>';
+  }).join('');
+  const tail = (7 - (lead + ds.length) % 7) % 7;
+  for (let i = 0; i < tail; i++) cells += '<div class="c x"></div>';
+  $('view').innerHTML = '<div class="cal">' + cells + '</div><div class="legend" style="padding:8px 16px">' +
+    '<span class="bar full">찬 슬롯</span><span class="bar part" style="--p:50%">일부 사용</span><span class="bar mine">내 예약</span><span>칸을 누르면 예약 · 00/06/12/18 = 시작 시각</span></div>';
+}
+
+// ---- 슬롯 대화상자 ----
+function hoursOpts(max, val) {
+  let o = ''; for (let x = 0.5; x <= max + 1e-9; x += 0.5) o += '<option value="' + x + '"' + (Number(val) === x ? ' selected' : '') + '>' + x + '시간</option>';
+  return o;
+}
+function openSlot(k) { S.open = k; S.armBump = false; renderDlg(); $('dlg').classList.add('open'); const f = $('f-reason'); if (f) f.focus(); }
+function closeDlg() { S.open = ''; $('dlg').classList.remove('open'); }
+function renderDlg() {
+  const [robot, d, s] = S.open.split('|');
+  const r = slotOf(d, s), nm = me(), past = d < S.today, adm = isAdmin();
+  let b = [], msg = '', fields = false, maxH = S.slotHours, val = { reason: '', hours: '' };
+  if (!nm) msg = '위에서 "나"(내 이름)를 먼저 고르세요.';
+  else if (past && !adm) msg = '지난 날짜라 바꿀 수 없어요.';
+  else if (!r.main) { fields = true; b.push('<button class="btn pri" data-a="reserve">예약</button>'); }
+  else if (r.main === nm) {
+    fields = true; val = { reason: r.reason, hours: r.hours }; maxH = S.slotHours - (Number(r.subHours) || 0);
+    b.push('<button class="btn pri" data-a="reserve">저장</button>', '<button class="btn warn" data-a="cancel">예약 취소</button>');
+  } else if (r.sub === nm) {
+    fields = true; val = { reason: r.subReason, hours: r.subHours }; maxH = S.slotHours - (Number(r.hours) || 0);
+    b.push('<button class="btn pri" data-a="sub">Sub 저장</button>', '<button class="btn warn" data-a="cancelsub">Sub 취소</button>');
+  } else {
+    const share = r.shareable && !r.sub;
+    if (share) { fields = true; maxH = r.freeHours; b.push('<button class="btn" data-a="sub">Sub 로 나눠 쓰기 (최대 ' + h(r.freeHours) + ')</button>'); }
+    if (r.tags) msg = r.main + ' 님도 우선권(' + r.tags + ') 대상이라 밀어낼 수 없어요.';
+    else if (canBump(d)) { fields = true; maxH = S.slotHours; b.push('<button class="btn" data-a="bump" id="bumpbtn">우선권으로 가져오기</button>'); }
+    else if (myRegs(d).length) msg = '이번 기간 우선권은 이미 썼어요.';
+    else if (!share) msg = r.main + ' 님이 ' + h(r.hours) + ' 사용 예정이라 나눠 쓸 수 없어요 (' + S.shareMax + '시간 이하일 때만 Sub 가능).';
+  }
+  if (adm && r.main && r.main !== nm) b.push('<button class="btn warn" data-a="admincancel">관리자: Main 삭제</button>');
+  if (adm && r.sub && r.sub !== nm) b.push('<button class="btn warn" data-a="admincancelsub">관리자: Sub 삭제</button>');
+  const info = '<dl class="info">' +
+    '<div><dt>Main</dt><dd>' + (r.main ? esc(r.main) + tagHtml(r.tags) + ' · ' + h(r.hours) + ' · ' + esc(r.reason) : '<span class="empty">비어있음</span>') + '</dd></div>' +
+    '<div><dt>Sub</dt><dd>' + (r.sub ? esc(r.sub) + tagHtml(r.subTags) + ' · ' + h(r.subHours) + ' · ' + esc(r.subReason) : '<span class="empty">' + (r.shareable ? h(r.freeHours) + ' 공유 가능' : '—') + '</span>') + '</dd></div>' +
+    (r.note ? '<div><dt>Note</dt><dd>' + esc(r.note) + '</dd></div>' : '') + '</dl>';
+  const noteField = r.main === nm || !r.main;
+  $('dlgbox').innerHTML = '<h3 id="dlg-t">' + esc(robot === 'OPENARM' ? 'OpenArm' : robot) + ' · ' + esc(dLabel(d)) + ' · ' + esc(s) + '</h3>' + info +
+    '<form class="form" id="ef">' + (fields ?
+      '<input id="f-reason" placeholder="사용 사유 (필수) — 예: pnp 데이터 수집 50개" value="' + esc(val.reason) + '">' +
+      '<label for="f-hours">사용 예정</label><select id="f-hours"><option value="">시간 선택</option>' + hoursOpts(maxH, val.hours) + '</select>' +
+      (noteField ? '<input id="f-note" placeholder="Note (선택) — ETA, 준비물 등" value="' + esc(r.note) + '">' : '') : '') +
+    b.join('') + '<button class="btn" type="button" data-a="close">닫기</button>' +
+    '<div class="msg" id="f-msg">' + esc(msg || (fields ? '6시간 중 실제로 쓸 시간을 고르세요. ' + S.shareMax + '시간 이하면 다른 사람이 Sub 로 남은 시간을 쓸 수 있어요.' : '')) + '</div></form>';
+}
+async function act(a) {
+  if (a === 'close') return closeDlg();
+  const [robot, date, slot] = S.open.split('|');
+  const g = id => $(id) ? $(id).value : '';
+  const cur = slotOf(date, slot);
+  let action = 'reserve', p = { robot, date, slot, name: me(), reason: g('f-reason'), hours: Number(g('f-hours')), expectedMain: cur.main || '' };
+  if ($('f-note')) p.note = g('f-note');
+  if (a === 'sub') p.asSub = true;
+  if (a === 'bump') {
+    if (!S.armBump) { S.armBump = true; $('bumpbtn').textContent = '한 번 더 누르면 확정 (등록 1건당 1회)'; return; }
+    p.usePriority = true;
+  }
+  if (a.indexOf('cancel') >= 0) {
+    action = 'cancel';
+    p = { robot, date, slot, name: me(), target: a === 'cancelsub' || a === 'admincancelsub' ? 'sub' : (a === 'admincancel' ? 'main' : undefined) };
+  }
+  const m = $('f-msg'); m.className = 'msg'; m.textContent = '저장 중…';
+  try {
+    const out = await call(action, p);
+    if (!out.ok) { m.className = 'msg err'; m.textContent = out.error; return; }
+    toast(out.displaced && out.displaced.length ? '우선권 사용: ' + out.displaced.map(x => x.name + (x.moved === 'sub' ? '→Sub' : ' 빠짐')).join(', ') + ' (Slack 알림)' : '저장했어요');
+    closeDlg(); await refresh();
+  } catch (e) { m.className = 'msg err'; m.textContent = '오류: ' + (e && e.message || e); }
+}
+
+// ---- 우선권 탭 ----
+function renderPriority() {
+  const st = p => p.end < S.today ? '<span class="empty">종료</span>' : (p.start <= S.today ? '<b style="color:var(--acc)">진행 중</b>' : '예정');
+  const open = S.periods.filter(p => p.end >= S.today).sort((a, b) => a.start < b.start ? -1 : 1);
+  const adm = isAdmin();
+  const per = S.periods.slice().sort((a, b) => a.start < b.start ? -1 : 1).map(p =>
+    '<tr><td>' + tagHtml(p.type) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.start) + ' ~ ' + esc(p.end) + '</td><td>' + st(p) + '</td><td>' +
+    (p.status === 'official' ? '공식' : p.status === 'user' ? '직접 입력' : '<span style="color:var(--c)">추정</span>') + (p.locked ? ' · 고정' : '') + '</td><td class="wrap" style="min-width:220px;font-size:13px">' + esc(p.source) + '</td>' +
+    (adm ? '<td><button class="btn" data-pe="' + esc(p.id) + '">수정</button> <button class="btn warn" data-pd="' + esc(p.id) + '">삭제</button></td>' : '') + '</tr>').join('');
+  const regs = S.priorities.slice().reverse().map(r => { const p = periodById(r.periodId) || {}; const mine = r.name === me();
+    const paperCell = S.editPrio === r.id ? '<input id="ep-paper" value="' + esc(r.paper) + '"> <button class="btn pri" data-ps="' + esc(r.id) + '">저장</button>' : esc(r.paper);
+    return '<tr><td>' + esc(r.name) + '</td><td>' + tagHtml(p.type) + ' ' + esc(p.name || r.periodId) + '</td><td class="wrap">' + paperCell + '</td><td>' +
+      (r.usedKey ? '사용함 · ' + esc(r.usedKey.split('|').join(' ')) : '<span class="empty">미사용</span>') + '</td><td>' +
+      ((mine || adm) && S.editPrio !== r.id ? '<button class="btn" data-pr="' + esc(r.id) + '">수정</button> ' + (!r.usedKey || adm ? '<button class="btn warn" data-px="' + esc(r.id) + '">삭제</button>' : '') : '') + '</td></tr>'; }).join('');
+  const ep = S.editPeriod || {};
+  $('view').innerHTML = '<div class="pane">' +
+    '<h2>내 우선권 등록</h2><form class="form" id="pf">' +
+    '<select id="p-period" aria-label="학회 기간">' + open.map(p => '<option value="' + esc(p.id) + '">[' + esc(p.type) + '] ' + esc(p.name) + ' · ' + esc(p.start) + '~' + esc(p.end) + (p.status === 'estimated' ? ' (추정)' : '') + '</option>').join('') +
+      '<option value="__new">+ 직접 입력 (목록에 없는 학회·기간)</option></select>' +
+    '<span class="newp" id="p-new" hidden>' +
+      '<input id="n-conf" placeholder="학회 (예: CVPR)" maxlength="30" style="flex:1 1 120px">' +
+      '<input id="n-year" placeholder="연도 (예: 2027)" inputmode="numeric" maxlength="4" style="flex:0 1 130px">' +
+      '<select id="n-type" aria-label="종류"><option value="R">R · rebuttal</option><option value="C">C · submission</option></select>' +
+      '<span class="grp tc"><label for="n-deadline">논문 마감일</label><input id="n-deadline" type="date"></span>' +
+      '<span class="grp tr"><label for="n-start">rebuttal 기간</label><input id="n-start" type="date" aria-label="시작일">~<input id="n-end" type="date" aria-label="종료일"></span>' +
+    '</span>' +
+    '<input id="p-paper" placeholder="논문 제목 또는 submission ID">' +
+    '<button class="btn pri">등록</button><div class="msg" id="p-msg">C = 그 학회에 논문 제출, R = rebuttal. 둘 다 해당하면 각각 등록하세요. 목록에 없는 학회(예: CVPR rebuttal)는 "직접 입력"으로 날짜를 넣으면 기간이 바로 추가돼요. 등록하면 그 기간 내 예약에 태그가 붙고, 등록 1건당 1번 태그 없는 사람 예약을 가져올 수 있어요.</div></form>' +
+    '<h2>등록 현황</h2><div class="scroll"><table><thead><tr><th>이름</th><th>기간</th><th>논문</th><th>밀어내기</th><th></th></tr></thead><tbody>' + (regs || '<tr><td colspan="5" class="empty">아직 없음</td></tr>') + '</tbody></table></div>' +
+    '<h2>학회 기간</h2><div class="msg">누구나 위에서 "직접 입력"으로 기간을 추가할 수 있어요 (C 는 마감 전 2주, R 은 최대 3주). ICML·CVPR 은 매주 월요일 봇이 공식 사이트를 확인해 넣어요. 관리자가 고친 기간은 고정돼요.</div><div class="scroll"><table><thead><tr><th>Tag</th><th>기간</th><th>날짜</th><th>상태</th><th>근거</th><th>출처</th>' + (adm ? '<th></th>' : '') + '</tr></thead><tbody>' + (per || '<tr><td colspan="6" class="empty">없음</td></tr>') + '</tbody></table></div>' +
+    (adm ? '<h2>' + (ep.id ? '기간 수정 — ' + esc(ep.name) : '기간 추가') + ' (관리자)</h2><form class="form" id="af">' +
+      '<input id="a-conf" placeholder="학회 (예: ICML)" value="' + esc(ep.conf || '') + '" style="flex:1 1 120px"><input id="a-year" placeholder="연도" value="' + esc(ep.year || '') + '" style="flex:0 1 90px">' +
+      '<select id="a-type"><option value="C"' + (ep.type === 'R' ? '' : ' selected') + '>C · submission</option><option value="R"' + (ep.type === 'R' ? ' selected' : '') + '>R · rebuttal</option></select>' +
+      '<input id="a-start" type="date" value="' + esc(ep.start || '') + '"><input id="a-end" type="date" value="' + esc(ep.end || '') + '">' +
+      '<select id="a-status"><option value="official">공식</option><option value="estimated"' + (ep.status === 'estimated' ? ' selected' : '') + '>추정</option></select>' +
+      '<input id="a-src" placeholder="출처 URL" value="' + esc(ep.source || '') + '">' +
+      '<button class="btn pri">저장</button>' + (ep.id ? '<button class="btn" type="button" id="a-cancel">취소</button>' : '') + '<div class="msg" id="a-msg"></div></form>' : '') +
+    '</div>';
+  syncNewPeriod();
+}
+// "직접 입력"을 고르면 학회·날짜 칸을 보여 주고, C/R 에 맞는 날짜 칸만 남긴다 (다시 그리지 않아서 적던 내용이 유지됨)
+function syncNewPeriod() {
+  if (!$('p-period')) return;
+  const on = $('p-period').value === '__new', isR = $('n-type').value === 'R';
+  $('p-new').hidden = !on;
+  document.querySelectorAll('#p-new .tc').forEach(el => el.hidden = isR);
+  document.querySelectorAll('#p-new .tr').forEach(el => el.hidden = !isR);
+}
+async function prioCall(action, payload, msgId) {
+  const out = await call(action, payload);
+  if (!out.ok) { const m = msgId && $(msgId); if (m) { m.className = 'msg err'; m.textContent = out.error; } else toast(out.error); return; }
+  S.editPrio = ''; S.editPeriod = null; toast('저장했어요'); await refresh();
+}
+
+// ---- 변경 기록 / 규칙 ----
+async function renderLog() {
+  $('view').innerHTML = '<div class="load">불러오는 중…</div>';
+  const out = await call('log');
+  const names = { reserve: '예약', edit: '수정', sub: 'Sub', bump: '우선권 사용', cancel: '취소', 'cancel-sub': 'Sub 취소', priority: '우선권 등록', 'priority-edit': '우선권 수정', 'priority-del': '우선권 삭제', period: '기간 저장', 'period-del': '기간 삭제' };
+  $('view').innerHTML = '<div class="pane" style="max-width:none"><div class="scroll"><table><thead><tr><th>시각</th><th>누가</th><th>무엇</th><th>로봇</th><th>날짜</th><th>시간</th><th>내용</th></tr></thead><tbody>' +
+    ((out.log || []).map(l => '<tr><td>' + esc(l.time) + '</td><td>' + esc(l.who) + '</td><td>' + esc(names[l.action] || l.action) + '</td><td>' + esc(l.robot) + '</td><td>' + esc(l.date) + '</td><td>' + esc(l.slot) + '</td><td class="wrap">' + esc(l.detail) + '</td></tr>').join('') || '<tr><td colspan="7" class="empty">기록 없음</td></tr>') +
+    '</tbody></table></div></div>';
+}
+function renderRules() {
+  $('view').innerHTML = '<div class="pane"><h2>예약 규칙</h2><ul>' +
+    '<li>슬롯은 하루 4개, 6시간씩: ' + esc(S.slots.join(', ')) + '. 표나 달력에서 칸을 눌러 예약해요. 교총회관 출입은 00~05시 제한.</li>' +
+    '<li>예약할 때 <b>사용 사유</b>와 <b>사용 예정 시간</b>(6시간 중 몇 시간)을 꼭 적어요. ETA 같은 메모는 Note 에.</li>' +
+    '<li>Main 이 <b>' + S.shareMax + '시간 이하</b>로 쓰면 다른 사람이 <b>Sub</b> 로 남은 시간을 나눠 써요. Main 이 취소하면 Sub 가 Main 이 돼요.</li>' +
+    '<li><b>학회 우선권</b>: submission 마감 전 2주 (<span class="tag C">C</span>) 와 rebuttal 기간 (<span class="tag R">R</span>). ICML·CVPR 은 봇이 공식 날짜를 넣어 둬요. 실제로 제출·rebuttal 하는 사람이 우선권 탭에서 등록하고, 둘 다면 둘 다 등록해요. 목록에 없는 학회(CVPR rebuttal 등)는 등록할 때 날짜를 직접 입력하면 돼요.</li>' +
+    '<li>태그가 붙은 사람은 등록 1건당 1번, 태그 없는 사람의 예약을 가져올 수 있어요. 밀린 Main 은 자리가 있으면 Sub 로, 없으면 빠지고 Slack 알림을 받아요. 태그 있는 사람은 못 밀고, 이미 시작한 슬롯도 못 밀어요.</li>' +
+    '<li>매일 아침 Slack 에 오늘 사용자와 오늘·내일 빈 슬롯을 알려줘요. 당일 예약이 바뀌면, 바뀐 상태가 <b>10분 이상 유지될 때</b> 알림이 가요.</li>' +
+    '<li>Slack 에서 봇을 멘션하면 "이번 주 DROID 언제 비어?", "목요일 12시 슬롯 3시간 예약해줘, 사유는 평가" 같은 요청을 처리해요.</li></ul></div>';
+}
+
+// ---- 공통 ----
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+  $('tool').style.display = S.tab === 'grid' ? '' : 'none';
+  $('robots').innerHTML = S.robots.map(r => '<button class="btn ' + (r.id === S.robot ? 'on' : '') + '" data-robot="' + esc(r.id) + '">' + esc(r.label) + '</button>').join(' ');
+  $('v-table').classList.toggle('on', S.view === 'table'); $('v-cal').classList.toggle('on', S.view === 'cal');
+  $('mlabel').textContent = S.month.replace('-', '년 ') + '월';
+  if (S.tab === 'grid') (S.view === 'cal' ? renderCal : renderTable)();
+  else if (S.tab === 'priority') renderPriority(); else if (S.tab === 'log') renderLog(); else renderRules();
+  if (S.open) renderDlg();
+}
+function fillPeople() {
+  const cur = me() || store.get('rr.me');
+  const list = S.people.slice(); if (cur && cur !== '__new' && list.indexOf(cur) < 0) list.push(cur);
+  $('me').innerHTML = '<option value="">이름 선택</option>' + list.map(n => '<option>' + esc(n) + '</option>').join('') + '<option value="__new">+ 이름 추가…</option>';
+  $('me').value = cur === '__new' ? '' : cur;
+}
+async function refresh() {
+  const out = await call('bootstrap', { robot: S.robot, month: S.month });
+  if (!out.ok) { $('view').innerHTML = '<div class="load">' + esc(out.error) + '</div>'; return; }
+  Object.assign(S, { today: out.today, nowHM: out.nowHM, robots: out.robots, slots: out.slots, slotHours: out.slotHours, shareMax: out.shareMax,
+    admins: out.admins, people: out.people, periods: out.periods, priorities: out.priorities, res: out.reservations,
+    robot: out.robot, month: out.month, sheetUrl: out.sheetUrl });
+  $('sheet').style.display = S.sheetUrl ? '' : 'none'; $('sheet').href = S.sheetUrl || '#';
+  fillPeople(); render();
+}
+function fromHash() {
+  const hsh = location.hash.slice(1);
+  if (hsh === 'droid' || hsh === 'openarm') { S.tab = 'grid'; S.robot = hsh.toUpperCase(); }
+  else if (['priority', 'log', 'rules'].indexOf(hsh) >= 0) S.tab = hsh;
+}
+function setHash() { const v = S.tab === 'grid' ? S.robot.toLowerCase() : S.tab; if (location.hash.slice(1) !== v) { try { history.replaceState(null, '', '#' + v); } catch (e) {} } }
+
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.t; setHash(); render(); });
+$('robots').addEventListener('click', e => { const b = e.target.closest('[data-robot]'); if (!b) return; S.robot = b.dataset.robot; renderTable.done = 0; setHash(); refresh(); });
+$('v-table').addEventListener('click', () => { S.view = 'table'; store.set('rr.view', 'table'); renderTable.done = 0; render(); });
+$('v-cal').addEventListener('click', () => { S.view = 'cal'; store.set('rr.view', 'cal'); render(); });
+$('prev').addEventListener('click', () => { S.month = shiftM(S.month, -1); refresh(); });
+$('next').addEventListener('click', () => { S.month = shiftM(S.month, 1); refresh(); });
+$('tbtn').addEventListener('click', () => { S.month = S.today.slice(0, 7); renderTable.done = 0; refresh(); });
+window.addEventListener('hashchange', () => { fromHash(); refresh(); });
+$('me').addEventListener('change', () => {
+  if ($('me').value === '__new') {
+    $('me').value = '';
+    if ($('newbox')) return;
+    const box = document.createElement('form'); box.className = 'form'; box.id = 'newbox'; box.style.padding = '0 16px 8px';
+    box.innerHTML = '<input id="newname" placeholder="예약표에 쓸 이름 (예: Gildong Hong)"><button class="btn pri">추가</button>';
+    document.querySelector('header').after(box); $('newname').focus();
+    box.addEventListener('submit', async e => {
+      e.preventDefault(); const n = $('newname').value.trim(); if (!n) return;
+      await call('addPerson', { newName: n }); if (S.people.indexOf(n) < 0) S.people.push(n);
+      store.set('rr.me', n); fillPeople(); $('me').value = n; box.remove(); render();
+    });
+    return;
+  }
+  store.set('rr.me', me()); render();
+});
+$('codebar').addEventListener('submit', e => { e.preventDefault(); store.set('rr.code', $('code').value); $('codebar').style.display = 'none'; refresh(); });
+$('view').addEventListener('click', e => {
+  const t = e.target;
+  const row = t.closest('tr.r') || t.closest('.bar[data-k]'); if (row) return openSlot(row.dataset.k);
+  const q = a => t.closest('[' + a + ']');
+  if (q('data-pr')) { S.editPrio = q('data-pr').getAttribute('data-pr'); return renderPriority(); }
+  if (q('data-ps')) return prioCall('updatePriority', { id: q('data-ps').getAttribute('data-ps'), name: me(), paper: $('ep-paper').value });
+  if (q('data-px')) { const b = q('data-px'); if (b.dataset.arm) return prioCall('updatePriority', { id: b.getAttribute('data-px'), name: me(), remove: true }); b.dataset.arm = 1; b.textContent = '정말 삭제'; return; }
+  if (q('data-pe')) { S.editPeriod = periodById(q('data-pe').getAttribute('data-pe')); renderPriority(); $('a-conf').scrollIntoView({ block: 'center' }); return; }
+  if (q('data-pd')) { const b = q('data-pd'); if (b.dataset.arm) return prioCall('removePeriod', { id: b.getAttribute('data-pd'), name: me() }); b.dataset.arm = 1; b.textContent = '정말 삭제'; return; }
+  if (t.id === 'a-cancel') { S.editPeriod = null; renderPriority(); }
+});
+$('view').addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'pf') {
+    const pl = { name: me(), paper: $('p-paper').value };
+    if ($('p-period').value === '__new') pl.custom = { conf: $('n-conf').value, year: $('n-year').value, type: $('n-type').value,
+      deadline: $('n-deadline').value, start: $('n-start').value, end: $('n-end').value };
+    else pl.periodId = $('p-period').value;
+    prioCall('registerPriority', pl, 'p-msg');
+  }
+  if (e.target.id === 'af') prioCall('savePeriod', { name: me(), id: (S.editPeriod || {}).id, conf: $('a-conf').value, year: $('a-year').value, type: $('a-type').value,
+    start: $('a-start').value, end: $('a-end').value, status: $('a-status').value, source: $('a-src').value }, 'a-msg');
+});
+$('view').addEventListener('change', e => { if (e.target.id === 'p-period' || e.target.id === 'n-type') syncNewPeriod(); });
+$('dlg').addEventListener('click', e => {
+  if (e.target.id === 'dlg') return closeDlg();
+  const b = e.target.closest('[data-a]'); if (b) { e.preventDefault(); act(b.dataset.a); }
+});
+$('dlg').addEventListener('submit', e => {
+  e.preventDefault();
+  const r = slotOf(S.open.split('|')[1], S.open.split('|')[2]);
+  act(!r.main || r.main === me() ? 'reserve' : 'sub');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.open) closeDlg(); });
+
+S.view = store.get('rr.view') === 'cal' ? 'cal' : 'table';
+fromHash();
+if (!API && !(window.google && google.script) && window.MOCK) $('demo').textContent = '미리보기 · 저장 안 됨';
+fillPeople();
+refresh();
+}
+</script>
+</body>
+</html>
