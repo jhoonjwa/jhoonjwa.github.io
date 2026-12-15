@@ -297,8 +297,9 @@ async function act(a) {
   try {
     const out = await call(action, p);
     if (!out.ok) { m.className = 'msg err'; m.textContent = out.error; return; }
-    toast(out.displaced && out.displaced.length ? '우선권 사용: ' + out.displaced.map(x => x.name + (x.moved === 'sub' ? '→Sub' : ' 빠짐')).join(', ') + ' (Slack 알림)' : '저장했어요');
-    closeDlg(); await refresh();
+    // 서버 반영이 끝난 표를 보여 준 뒤에 닫는다 (닫힌 뒤 잠깐 옛 내용이 보이지 않게)
+    const done = out.displaced && out.displaced.length ? '우선권 사용: ' + out.displaced.map(x => x.name + (x.moved === 'sub' ? '→Sub' : ' 빠짐')).join(', ') + ' (Slack 알림)' : '저장했어요';
+    S.open = ''; await refresh(); closeDlg(); toast(done);
   } catch (e) { m.className = 'msg err'; m.textContent = '오류: ' + (e && e.message || e); }
 }
 
