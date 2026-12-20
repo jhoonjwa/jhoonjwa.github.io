@@ -306,6 +306,12 @@ nav {
   margin-bottom: 0.4rem;
 }
 
+.pub-note {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+}
+
 .pub-links {
   display: flex;
   gap: 0.5rem;
